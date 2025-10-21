@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Accessible Profile Card</title>
+    <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+
+  <article class="profile-card" data-testid="test-profile-card" aria-label="User Profile Card">
+
+    <div class="media">
+      <figure class="avatar">
+        <img id="avatarImg" data-testid="test-user-avatar" src="davies.jpg" alt="Davies' avatar portrait" />
+        <figcaption id="avatarCaption"><b>Oni Oluwatimilehin Davies</b></figcaption>
+      </figure>
+
+    
+      <section class="controls" aria-labelledby="avatar-controls-heading">
+        <h3 id="avatar-controls-heading" class="visually-hidden" style="position:absolute;left:-9999px;">Avatar Controls</h3>
+        <label for="avatarUrl">Paste image URL</label>
+        <input type="url" id="avatarUrl" name="avatarUrl" placeholder="https://example.com/photo.jpg" inputmode="url" aria-describedby="avatarCaption" />
+        <label for="avatarFile">Or upload an image</label>
+        <input type="file" id="avatarFile" name="avatarFile" accept="image/*" aria-describedby="avatarCaption" />
+      </section>
+    </div>
+
+    
+    <div class="content">
+      <header class="profile-header">
+        <h2 data-testid="test-user-name" aria-label="User name">Davies</h2>
+        <p class="tagline">Frontend dev • Web3 curious</p>
+      </header>
+
+      <p class="bio" data-testid="test-user-bio">
+        I turn ideas into clean, responsive interfaces. I enjoy making simple but beautiful websites, good and innovative designs, and shipping things people would actually use.
+      </p>
+
+      <div class="meta">
+        <p class="time">Current time (ms): <span data-testid="test-user-time" id="nowMs">—</span></p>
+
+        <nav class="social" aria-label="Social links">
+          <ul data-testid="test-user-social-links">
+            <li><a data-testid="test-user-social-twitter" href="https://x.com/nifeeoni" target="_blank" rel="noopener noreferrer">Twitter/X</a></li>
+            <li><a data-testid="test-user-social-github" href="https://t.co/yU2brv5ujk" target="_blank" rel="noopener noreferrer">GitHub</a></li>
+            <li><a data-testid="test-user-social-website" href="https://portfolio-ur4k.vercel.app/" target="_blank" rel="noopener noreferrer">Website</a></li>
+          </ul>
+        </nav>
+      </div>
+
+      <div class="lists">
+        <section aria-labelledby="hobbies-heading">
+          <h3 id="hobbies-heading">Hobbies</h3>
+          <ul data-testid="test-user-hobbies">
+            <li>Writing</li>
+            <li>Reading books</li>
+            <li>Playing football</li>
+          </ul>
+        </section>
+
+        <section aria-labelledby="dislikes-heading">
+          <h3 id="dislikes-heading">Dislikes</h3>
+          <ul data-testid="test-user-dislikes">
+            <li>Tennis</li>
+            <li>Watching movies</li>
+            <li>Going outdoors</li>
+          </ul>
+        </section>
+      </div>
+    </div>
+  </article>
+
+  <script>
+    const nowEl = document.getElementById('nowMs');
+    function updateNow(){ nowEl.textContent = String(Date.now()); }
+    updateNow();
+    const timer = setInterval(updateNow, 1000);
+
+
+    const avatar = document.getElementById('avatarImg');
+    const avatarUrl = document.getElementById('avatarUrl');
+    const avatarFile = document.getElementById('avatarFile');
+
+    let lastObjectUrl = null;
+    function setAvatar(src){
+      if(!src) return;
+      avatar.src = src;
+      
+      if(lastObjectUrl && src !== lastObjectUrl){
+        URL.revokeObjectURL(lastObjectUrl);
+        lastObjectUrl = null;
+      }
+    }
+
+    avatarUrl.addEventListener('change', () => {
+      const url = avatarUrl.value.trim();
+      if(url){ setAvatar(url); }
+    });
+
+    avatarFile.addEventListener('change', () => {
+      const file = avatarFile.files && avatarFile.files[0];
+      if(file){
+        const url = URL.createObjectURL(file);
+        lastObjectUrl = url;
+        setAvatar(url);
+      }
+    });
+
+    
+    const nameEl = document.querySelector('[data-testid="test-user-name"]');
+    const observer = new MutationObserver(() => {
+      const name = nameEl.textContent.trim() || 'User';
+      avatar.alt = name + "’s avatar portrait";
+    });
+    observer.observe(nameEl, { childList:true, characterData:true, subtree:true });
+  </script>
+</body>
+</html>
